@@ -59,7 +59,7 @@
                     <tk:SettingsCard Header="{l:T Text='换了音色后会重新合成吗'}"
                                      Description="{l:T Text='「重复上一句」和常用语在没改引擎、音色、语速时，直接播放上次合成的声音；改了其中任何一项，就用新的设置重新合成。免费引擎切换后会在后台把常用语预先合成好，收费服务第一次用到时才合成。缓存只在内存里，重启软件后清空。'}" />
                     <tk:SettingsCard Header="{l:T Text='语音输入没反应'}"
-                                     Description="{l:T Text='用「按住快捷键」时，要先在「快捷键」页设置「按住语音输入」。用本地模型要先点「下载」。识别用的是「音频」页麦克风直通选的麦克风。'}" />
+                                     Description="{l:T Text='用「按住快捷键」时，要先在「设置」页设置「按住语音输入」。用本地模型要先点「下载」。识别用的是「音频」页麦克风直通选的麦克风。'}" />
                     <tk:SettingsCard Header="{l:T Text='语音输入识别不准'}"
                                      Description="{l:T Text='说话时离麦克风近一点，尽量吐字清晰。'}" />
                     <tk:SettingsCard Header="{l:T Text='手机打不开页面'}"

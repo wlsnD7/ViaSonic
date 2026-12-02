@@ -127,6 +127,13 @@ public sealed partial class MainWindow : Window
             ContentFrame.Navigate(t, null, args.RecommendedNavigationTransitionInfo);
     }
 
+    /// <summary>跳到导航里的某一页（tag 见 PageTypes）。</summary>
+    public void GoTo(string tag)
+    {
+        var item = Nav.MenuItems.Concat(Nav.FooterMenuItems).OfType<NavigationViewItem>().FirstOrDefault(i => (string?)i.Tag == tag);
+        if (item != null) Nav.SelectedItem = item;
+    }
+
     public void ShowError(string message)
     {
         ErrorBar.Title = "";

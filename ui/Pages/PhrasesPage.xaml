@@ -40,7 +40,8 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.Column="1" Grid.RowSpan="2" Text="{l:T Text='音频音量'}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                    <c:InfoHeader Grid.Column="1" Grid.RowSpan="2" Text="{l:T Text='音频音量'}" VerticalAlignment="Center" Margin="0,0,4,0"
+                                  Tip="{l:T Text='只调这一页的音效和音乐，和「音频」页的设备音量叠加。'}" />
                     <TextBlock Grid.Column="2" Text="{l:T Text='虚拟麦克风'}" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     <Slider x:Name="SoundVol" Grid.Column="3" AutomationProperties.Name="{l:T Text='虚拟麦克风'}" Minimum="0" Maximum="150" StepFrequency="5"
                             VerticalAlignment="Center" ValueChanged="SoundVol_Changed" />
@@ -95,7 +96,22 @@
 
                 <InfoBar x:Name="ErrBar" Severity="Warning" IsClosable="False" IsOpen="False" Title="{l:T Text='快捷键冲突'}" />
 
-                <StackPanel x:Name="List" Spacing="6" />
+                <!-- 常用语：拖动调整顺序（按住左边的把手或空白处） -->
+                <ListView x:Name="List" SelectionMode="None" CanReorderItems="True" CanDragItems="True" AllowDrop="True"
+                          DragItemsCompleted="List_DragItemsCompleted">
+                    <ListView.Resources>
+                        <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="Transparent" />
+                        <SolidColorBrush x:Key="ListViewItemBackgroundPressed" Color="Transparent" />
+                    </ListView.Resources>
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="Margin" Value="0,0,0,6" />
+                            <Setter Property="MinHeight" Value="0" />
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                </ListView>
 
                 <TextBlock x:Name="Empty" Text="{l:T Text='添加常用语或音频文件'}" Style="{StaticResource HintText}" Margin="0,24,0,0"
                            HorizontalAlignment="Center" Visibility="Collapsed" />

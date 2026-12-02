@@ -23,13 +23,24 @@ public sealed partial class HomePage
         ShowPhone();
     }
 
+    private static bool _phoneOpen; // 手机输入的设置展开着没有（切换页面回来保持，重启后收起）
+
+    private void PhoneHeader_Click(object sender, RoutedEventArgs e)
+    {
+        _phoneOpen = !_phoneOpen;
+        ShowPhone();
+    }
+
     private void ShowPhone()
     {
         var p = A.Phone;
         bool on = A.Bool("phone_enabled");
         bool noNetwork = p.Addresses.Count == 0;
         bool checking = on && (p.FirewallOk == null || p.Allowing);
-        PhonePanel.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        // 关着时下面没有设置，标题行不能点
+        PhoneHeader.IsClickEnabled = on;
+        SetChevron(PhoneHeader, _phoneOpen);
+        PhonePanel.Visibility = on && _phoneOpen ? Visibility.Visible : Visibility.Collapsed;
         PhoneRing.IsActive = checking;
         PhoneAllow.Visibility = on && p.FirewallOk == false && !p.Allowing ? Visibility.Visible : Visibility.Collapsed;
 
@@ -81,7 +92,9 @@ public sealed partial class HomePage
 
     private void PhoneOn_Toggled(object sender, RoutedEventArgs e)
     {
-        if (!_init) A.Set("phone_enabled", PhoneOn.IsOn);
+        if (_init) return;
+        if (PhoneOn.IsOn) _phoneOpen = true; // 刚打开时展开，好扫码
+        A.Set("phone_enabled", PhoneOn.IsOn);
     }
 
     private void PhoneAllow_Click(object sender, RoutedEventArgs e) => A.Phone.Allow();

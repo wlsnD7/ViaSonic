@@ -1,12 +1,12 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
     <RootNamespace>ViaSonic</RootNamespace>
     <AssemblyName>ViaSonic</AssemblyName>
-    <!-- 版本号只改这里，安装包从 exe 里读取 -->
-    <Version>2.5.2</Version>
+    <!-- 鐗堟湰鍙峰彧鏀硅繖閲岋紝瀹夎鍖呬粠 exe 閲岃鍙?-->
+    <Version>2.6.0</Version>
     <Platforms>x64</Platforms>
     <Platform>x64</Platform>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -15,7 +15,7 @@
     <EnableMsixTooling>true</EnableMsixTooling>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <SelfContained>true</SelfContained>
-    <!-- 裁剪掉没用到的框架代码（169MB → 约 90MB）。NAudio 走 COM，必须保留内置 COM 互操作 -->
+    <!-- 瑁佸壀鎺夋病鐢ㄥ埌鐨勬鏋朵唬鐮侊紙169MB 鈫?绾?90MB锛夈€侼Audio 璧?COM锛屽繀椤讳繚鐣欏唴缃?COM 浜掓搷浣?-->
     <PublishTrimmed>true</PublishTrimmed>
     <TrimMode>partial</TrimMode>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
@@ -32,13 +32,13 @@
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.7.260224002" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.2.250402" />
     <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
-    <!-- 语音输入：本地识别（SenseVoice）和说话检测（Silero VAD） -->
+    <!-- 璇煶杈撳叆锛氭湰鍦拌瘑鍒紙SenseVoice锛夊拰璇磋瘽妫€娴嬶紙Silero VAD锛?-->
     <PackageReference Include="org.k2fsa.sherpa.onnx" Version="1.13.5" />
-    <!-- 手机输入：电脑上显示的二维码 -->
+    <!-- 鎵嬫満杈撳叆锛氱數鑴戜笂鏄剧ず鐨勪簩缁寸爜 -->
     <PackageReference Include="QRCoder" Version="1.6.0" />
   </ItemGroup>
   <ItemGroup>
-    <!-- 原生调用的结构体靠反射读取字段，不能被裁剪 -->
+    <!-- 鍘熺敓璋冪敤鐨勭粨鏋勪綋闈犲弽灏勮鍙栧瓧娈碉紝涓嶈兘琚鍓?-->
     <TrimmerRootAssembly Include="sherpa-onnx" />
   </ItemGroup>
   <ItemGroup>
@@ -51,7 +51,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="ViaSonic.Tests" />
   </ItemGroup>
-  <!-- Windows App SDK 自带 88 种语言的控件文字（.mui），软件界面只有中英文，只保留这两种；其他系统语言会退回英文 -->
+  <!-- Windows App SDK 鑷甫 88 绉嶈瑷€鐨勬帶浠舵枃瀛楋紙.mui锛夛紝杞欢鐣岄潰鍙湁涓嫳鏂囷紝鍙繚鐣欒繖涓ょ锛涘叾浠栫郴缁熻瑷€浼氶€€鍥炶嫳鏂?-->
   <Target Name="TrimWinUILanguages" AfterTargets="Publish">
     <ItemGroup>
       <_ExtraMui Include="$(PublishDir)*\*.mui" Exclude="$(PublishDir)zh-CN\*.mui;$(PublishDir)en-us\*.mui" />

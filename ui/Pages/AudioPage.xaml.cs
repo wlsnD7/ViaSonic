@@ -37,7 +37,6 @@ public sealed partial class AudioPage : Page
         PttDelay.Value = A.Num("ptt_delay_ms");
         PttKey.Value = A.Str("ptt_key");
         PttOn.IsOn = A.Bool("ptt_enabled");
-        RandomOn.IsOn = A.Bool("random_voice");
         A.ConfigReplaced += OnConfigReplaced;
         A.PttToggled += OnPttToggled;
         InitApps();
@@ -98,7 +97,12 @@ public sealed partial class AudioPage : Page
         UpdateAppBars();
     }
 
-    private void UpdatePassBar() => PassBar.IsOpen = PassOn.IsOn && !MicOn.IsOn;
+    private void UpdatePassBar()
+    {
+        PassBar.IsOpen = PassOn.IsOn && !MicOn.IsOn;
+        // 语音输入和麦克风直通只能开一个
+        PassCard.Description = A.Bool("stt_enabled") ? T("语音输入开着时自动关闭，关掉语音输入后恢复。") : null!;
+    }
 
     private void Device_Changed(object sender, SelectionChangedEventArgs e)
     {

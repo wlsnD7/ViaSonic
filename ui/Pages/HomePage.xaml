@@ -34,7 +34,7 @@
 
             <Border Style="{StaticResource Card}">
                 <StackPanel Spacing="12">
-                    <TextBox x:Name="TestBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="100" KeyDown="TestBox_KeyDown" />
+                    <TextBox x:Name="TestBox" PlaceholderText="{l:T Text='Ctrl+Enter 朗读'}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="100" KeyDown="TestBox_KeyDown" />
                     <Grid>
                     <TextBlock x:Name="SynthText" Style="{StaticResource HintText}" VerticalAlignment="Center" Visibility="Collapsed" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
@@ -109,6 +109,15 @@
                             <Button x:Name="LoadButton" Content="{l:T Text='重试'}" Click="Load_Click" Visibility="Collapsed" />
                             <ComboBox x:Name="EngineBox" MinWidth="220" SelectionChanged="Engine_Changed" />
                         </StackPanel>
+                    </tk:SettingsCard>
+                    <!-- 随机音色：每句随机换引擎和音色，开着时上面选的引擎和音色不一定是实际发声的 -->
+                    <Rectangle Style="{StaticResource Divider}" />
+                    <tk:SettingsCard x:Name="RandomCard" Style="{StaticResource SubRow}">
+                        <tk:SettingsCard.Header>
+                            <c:InfoHeader Text="{l:T Text='随机音色'}" Tip="{l:T Text='每次朗读随机换一个引擎和音色，常用语不变。'}" />
+                        </tk:SettingsCard.Header>
+                        <ToggleSwitch x:Name="RandomOn" OnContent="{l:T Text='开'}" OffContent="{l:T Text='关'}" Toggled="RandomOn_Toggled"
+                                      AutomationProperties.Name="{l:T Text='随机音色'}" />
                     </tk:SettingsCard>
                     <!-- GPT-SoVITS -->
                     <StackPanel x:Name="GsvPanel">
@@ -554,16 +563,21 @@
                 </tk:SettingsExpander.Items>
             </tk:SettingsExpander>
 
-            <!-- 语音输入：识别说的话再朗读。和麦克风直通只能开一个 -->
+            <!-- 语音输入：识别说的话再朗读。和麦克风直通只能开一个。点标题行展开/收起下面的设置，默认收起 -->
             <Border Style="{StaticResource Group}">
                 <StackPanel>
-                    <tk:SettingsCard Style="{StaticResource Row}">
+                    <tk:SettingsCard x:Name="SttHeader" Style="{StaticResource Row}" IsClickEnabled="True" Click="SttHeader_Click">
+                        <tk:SettingsCard.ActionIcon><FontIcon Glyph="&#xE70D;" /></tk:SettingsCard.ActionIcon>
                         <tk:SettingsCard.Header>
-                            <c:InfoHeader Text="{l:T Text='语音输入'}" Tip="{l:T Text='把你说的话识别成文字，再用当前音色朗读。'}" />
+                            <c:InfoHeader Text="{l:T Text='语音输入'}" Tip="{l:T Text='把你说的话识别成文字，再用当前音色朗读。打开时会暂停麦克风直通。'}" />
                         </tk:SettingsCard.Header>
                         <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE720;" /></tk:SettingsCard.HeaderIcon>
                         <tk:SettingsCard.Description>
-                            <TextBlock x:Name="SttStatus" TextWrapping="Wrap" />
+                            <StackPanel>
+                                <TextBlock x:Name="SttStatus" TextWrapping="Wrap" />
+                                <HyperlinkButton x:Name="SttGoSettings" Padding="0" Margin="0,2,0,0" Visibility="Collapsed"
+                                                 Content="{l:T Text='去设置'}" Click="SttGoSettings_Click" />
+                            </StackPanel>
                         </tk:SettingsCard.Description>
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <ProgressRing x:Name="SttRing" IsActive="False" Width="20" Height="20" />
@@ -571,6 +585,7 @@
                                           AutomationProperties.Name="{l:T Text='语音输入'}" />
                         </StackPanel>
                     </tk:SettingsCard>
+                    <StackPanel x:Name="SttBody" Visibility="Collapsed">
                     <Rectangle Style="{StaticResource Divider}" />
                     <tk:SettingsCard Style="{StaticResource SubRow}" Header="{l:T Text='识别'}">
                         <ComboBox x:Name="SttEngine" MinWidth="220" Tag="stt_engine" SelectionChanged="SttChoice_Changed">
@@ -689,13 +704,15 @@
                             <TextBlock x:Name="SttLast" TextWrapping="Wrap" MaxWidth="340" IsTextSelectionEnabled="True" />
                         </tk:SettingsCard>
                     </StackPanel>
+                    </StackPanel>
                 </StackPanel>
             </Border>
 
-            <!-- 手机输入：手机浏览器打开局域网网页，打的字用电脑朗读 -->
+            <!-- 手机输入：手机浏览器打开局域网网页，打的字用电脑朗读。开着时点标题行展开/收起，默认收起 -->
             <Border Style="{StaticResource Group}">
                 <StackPanel>
-                    <tk:SettingsCard Style="{StaticResource Row}">
+                    <tk:SettingsCard x:Name="PhoneHeader" Style="{StaticResource Row}" Click="PhoneHeader_Click">
+                        <tk:SettingsCard.ActionIcon><FontIcon Glyph="&#xE70D;" /></tk:SettingsCard.ActionIcon>
                         <tk:SettingsCard.Header>
                             <c:InfoHeader Text="{l:T Text='手机输入'}" Tip="{l:T Text='在手机上打字，在电脑上读出来。'}" />
                         </tk:SettingsCard.Header>

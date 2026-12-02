@@ -22,6 +22,8 @@ public sealed partial class OverlayWindow : Window
 
     private readonly TextBox _box;
     private readonly Button _send;
+    private readonly TextBlock _error; // 朗读出错时显示在文字下面
+    private int _errorSeq;             // 发送时的 ErrorSeq，之后变了就是这次出错
     private readonly Grid _root;
     private double _height = MinHeightDip;  // 当前窗口高度（DIP），跟着输入框的行数变化
     private readonly IntPtr _hwnd;
@@ -92,6 +94,19 @@ public sealed partial class OverlayWindow : Window
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(_send, T("发送"));
         _send.Click += (_, _) => Send();
         Grid.SetColumn(_send, 2);
+        Grid.SetRowSpan(_send, 2);
+
+        _error = new TextBlock
+        {
+            FontSize = 13,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(14, -2, 14, 10),
+            Foreground = (Brush)Application.Current.Resources["SystemFillColorCriticalBrush"],
+            Visibility = Visibility.Collapsed,
+        };
+        Grid.SetColumn(_error, 1);
+        Grid.SetRow(_error, 1);
+        _box.TextChanged += (_, _) => { if (!_lingering) ClearError(); };
 
         // 左侧把手：按住拖动输入框
         var grip = new Grip
@@ -103,6 +118,7 @@ public sealed partial class OverlayWindow : Window
         ToolTipService.SetToolTip(grip, T("拖动"));
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(grip, T("拖动"));
         grip.PointerPressed += OnGripPressed;
+        Grid.SetRowSpan(grip, 2);
 
         // 窗口本身全透明，只有这层背景按「不透明度」半透明，文字和光标不受影响。
         // 这层按文字行数自己定高度，窗口随后再跟着变高变矮（底边不动）
@@ -111,7 +127,8 @@ public sealed partial class OverlayWindow : Window
             CornerRadius = new CornerRadius(8),
             MinHeight = MinHeightDip,
             ColumnDefinitions = { new ColumnDefinition { Width = GridLength.Auto }, new ColumnDefinition(), new ColumnDefinition { Width = GridLength.Auto } },
-            Children = { grip, _box, _send },
+            RowDefinitions = { new RowDefinition { Height = GridLength.Auto }, new RowDefinition { Height = GridLength.Auto } },
+            Children = { grip, _box, _send, _error },
         };
         _root.ActualThemeChanged += (_, _) => ApplyBackground();
         _root.SizeChanged += (_, e) =>
@@ -247,8 +264,8 @@ public sealed partial class OverlayWindow : Window
     /// </summary>
     public void Toggle(IntPtr prev)
     {
-        // 焦点已经在别的窗口时只收起，不再切回呼出前的窗口
-        if (_visible && !_lingering) Hide(prev == _hwnd);
+        // 焦点已经在别的窗口时只收起，不再切回呼出前的窗口；显示着出错提示时把焦点拉回来改字
+        if (_visible && !_lingering && _error.Visibility == Visibility.Collapsed) Hide(prev == _hwnd);
         else Show(prev);
     }
 
@@ -266,6 +283,7 @@ public sealed partial class OverlayWindow : Window
         {
             _box.Text = "";
             _height = MinHeightDip;
+            ClearError();
         }
         Place();
         StopLinger();
@@ -390,6 +408,7 @@ public sealed partial class OverlayWindow : Window
         A.BlockTyping(false);
         StopLinger();
         _box.Text = "";
+        ClearError();
         _visible = false;
         AppWindow.Hide();
         if (restore && A.Sub("overlay").Bool("restore_focus", true) && _prev != IntPtr.Zero)
@@ -480,6 +499,8 @@ public sealed partial class OverlayWindow : Window
         var text = _box.Text.Trim();
         if (text.Length == 0) return;
         var o = A.Sub("overlay");
+        ClearError();
+        _errorSeq = A.State.ErrorSeq;
         // 这句话留在框里显示，播完清空。归还焦点时先切回游戏再朗读（按键说话键需要游戏在前台才能收到）
         _box.Text = text;
         _box.IsReadOnly = true;
@@ -504,9 +525,15 @@ public sealed partial class OverlayWindow : Window
     private void OnStateChanged()
     {
         if (!_lingering) return;
+        if (A.State.ErrorSeq != _errorSeq)
+        {
+            ShowError(A.State.Error);
+            return;
+        }
         var busy = A.State.Busy;
         if (busy.Length > 0) _sawBusy = true;
-        else if (_sawBusy) EndLinger();
+        // 合成失败时「空闲」比错误先到：等排在后面的错误处理完再决定是不是正常播完
+        else if (_sawBusy) A.Post(() => { if (A.State.ErrorSeq == _errorSeq) EndLinger(); });
     }
 
     private void StopLinger()
@@ -517,6 +544,21 @@ public sealed partial class OverlayWindow : Window
         _box.IsReadOnly = false;
         _box.Opacity = 1;
         _send.IsEnabled = true;
+    }
+
+    /// <summary>这次朗读出错：保留文字可以改了重发，错误显示在下面，不收起。</summary>
+    private void ShowError(string message)
+    {
+        StopLinger();
+        _error.Text = message;
+        _error.Visibility = Visibility.Visible;
+    }
+
+    private void ClearError()
+    {
+        if (_error.Visibility == Visibility.Collapsed) return;
+        _error.Visibility = Visibility.Collapsed;
+        _error.Text = "";
     }
 
     /// <summary>播完了：清空文字；开了「播完后收起」就收起（焦点已经在游戏里，不再切换）。</summary>

@@ -107,7 +107,7 @@ public sealed partial class PhrasesPage : Page
 
     private void Rebuild(string? focusId = null)
     {
-        List.Children.Clear();
+        List.Items.Clear();
         _rows.Clear();
         _shownActive.Clear();
         _bars.Clear();
@@ -115,7 +115,7 @@ public sealed partial class PhrasesPage : Page
         for (int i = 0; i < phrases.Count; i++)
         {
             var row = BuildRow(phrases[i]!.AsObject(), i, phrases.Count, out var box);
-            List.Children.Add(row);
+            List.Items.Add(row);
             if (phrases[i].Str("id") == focusId)
                 box.Loaded += (_, _) => box.Focus(FocusState.Programmatic);
         }
@@ -282,13 +282,15 @@ public sealed partial class PhrasesPage : Page
             text.PlaceholderText = Path.GetFileName(audio) + (File.Exists(audio) ? "" : T("（文件不存在）"));
             ToolTipService.SetToolTip(text, audio);
         }
-        text.LostFocus += (_, _) =>
+        void Save()
         {
             var t = text.Text.Trim();
             if (t == p.Str(key)) return;
             p[key] = t;
             A.Commit("phrases");
-        };
+        }
+        text.LostFocus += (_, _) => Save();
+        text.KeyDown += (_, e) => { if (e.Key == Windows.System.VirtualKey.Enter) { e.Handled = true; Save(); } };
         box = text;
         grid.Children.Add(At(text, 2));
 
@@ -359,7 +361,19 @@ public sealed partial class PhrasesPage : Page
 
         grid.Children.Add(At(MoreButton(p, id, index, count, isAudio, text), 7));
 
-        var row = new Border { Style = (Style)Application.Current.Resources["Card"], Padding = new Thickness(8, 6, 8, 6), Child = grid };
+        // 左边的把手：按住拖动排序（ListView 自己处理拖动）
+        var grip = new FontIcon
+        {
+            Glyph = "", FontSize = 14, Margin = new Thickness(2, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center,
+            Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+        };
+        ToolTipService.SetToolTip(grip, T("拖动"));
+        var outer = new Grid { ColumnDefinitions = { new ColumnDefinition { Width = GridLength.Auto }, new ColumnDefinition() } };
+        Grid.SetColumn(grid, 1);
+        outer.Children.Add(grip);
+        outer.Children.Add(grid);
+
+        var row = new Border { Style = (Style)Application.Current.Resources["Card"], Padding = new Thickness(8, 6, 8, 6), Child = outer, Tag = id };
         _rows[id] = (row, play);
         return row;
     }
@@ -465,6 +479,20 @@ public sealed partial class PhrasesPage : Page
             n++;
         }
         if (n == 0) return;
+        A.Commit("phrases");
+        Rebuild();
+    }
+
+    /// <summary>拖动排序完成：按列表里的新顺序重排配置。</summary>
+    private void List_DragItemsCompleted(ListViewBase sender, DragItemsCompletedEventArgs args)
+    {
+        var arr = A.Phrases;
+        var byId = arr.OfType<JsonObject>().ToDictionary(x => x.Str("id"));
+        var order = List.Items.OfType<Border>().Select(b => (string)b.Tag).Where(byId.ContainsKey).ToList();
+        if (order.Count != arr.Count) { Rebuild(); return; }
+        var clones = order.Select(id => (JsonNode)byId[id].DeepClone()).ToList();
+        arr.Clear();
+        foreach (var n in clones) arr.Add(n);
         A.Commit("phrases");
         Rebuild();
     }

@@ -17,13 +17,15 @@ public sealed partial class VoicePage : Page
     /// <summary>每个效果的卡片、开关、滑块区、滑块和数值。</summary>
     private readonly Dictionary<string, (Button Tile, Microsoft.UI.Xaml.Shapes.Ellipse Led, Grid Params, Knob[] Knobs, TextBlock[] Values)> _tiles = [];
 
+    private bool _pressBelowTitle; // 这次点击是不是按在标题行下面
+
     /// <summary>这个效果开着没有。</summary>
     private bool IsOn(string key) => Effects[key].Bool("on");
 
     public VoicePage()
     {
         InitializeComponent();
-        Controls.Bars.Collapse(PassBar);
+        Controls.Bars.Collapse(PassBar, PassNoteBar);
         BuildEffects();
         BuildRvc();
     }
@@ -54,7 +56,7 @@ public sealed partial class VoicePage : Page
         if (_init) return;
         var t = (ToggleSwitch)sender;
         A.Set((string)t.Tag, t.IsOn);
-        EnsurePassthrough();
+        NotePassthrough(EnsurePassthrough());
         UpdateState();
     }
 
@@ -63,16 +65,40 @@ public sealed partial class VoicePage : Page
         if (_init) return;
         var c = (CheckBox)sender;
         A.Set((string)c.Tag, c.IsChecked == true);
-        EnsurePassthrough();
+        NotePassthrough(EnsurePassthrough());
         UpdateState();
     }
 
     /// <summary>麦克风要变声时，虚拟麦克风和麦克风直通没开就一起打开。</summary>
-    private static void EnsurePassthrough()
+    private static (bool Opened, bool SttOff) EnsurePassthrough()
     {
-        if (!A.Bool("fx_enabled") || !A.Bool("fx_mic")) return;
+        if (!A.Bool("fx_enabled") || !A.Bool("fx_mic")) return (false, false);
+        return TurnOnPassthrough();
+    }
+
+    /// <summary>打开虚拟麦克风和麦克风直通；打开直通会关掉语音输入。返回直通是不是这次打开的、语音输入有没有被关掉。</summary>
+    private static (bool Opened, bool SttOff) TurnOnPassthrough()
+    {
+        bool stt = A.Bool("stt_enabled");
         if (!A.Bool("mic_enabled")) A.Set("mic_enabled", true);
-        if (!A.Bool("mic_passthrough")) A.Set("mic_passthrough", true);
+        if (A.Bool("mic_passthrough")) return (false, false);
+        A.Set("mic_passthrough", true);
+        return (true, stt && !A.Bool("stt_enabled"));
+    }
+
+    /// <summary>替用户打开了直通（可能还关了语音输入）时显示提示。</summary>
+    private void NotePassthrough((bool Opened, bool SttOff) r)
+    {
+        if (!r.Opened) return;
+        PassNoteBar.Message = r.SttOff ? T("已打开「音频」页的麦克风直通，语音输入已关闭。") : T("已打开「音频」页的麦克风直通。");
+        PassNoteBar.IsOpen = true;
+    }
+
+    private void PassOn_Click(object sender, RoutedEventArgs e)
+    {
+        var r = TurnOnPassthrough();
+        if (r.SttOff) NotePassthrough(r); // 自己点的「打开」，只在关掉了语音输入时再提一句
+        UpdateState();
     }
 
     // ------------------------------------------------------------------ 标签
@@ -92,9 +118,11 @@ public sealed partial class VoicePage : Page
     /// <summary>提示条、保存按钮、计数、子开关是否可用。</summary>
     private void UpdateState()
     {
-        FxMic.IsEnabled = FxSpeech.IsEnabled = FxOn.IsOn;
+        // 变声器关着时不显示子选项，免得打着勾看起来像开着
+        FxMic.Visibility = FxSpeech.Visibility = FxOn.IsOn ? Visibility.Visible : Visibility.Collapsed;
         PassBar.IsOpen = FxOn.IsOn && FxMic.IsChecked == true && !(A.Bool("mic_enabled") && A.Bool("mic_passthrough"));
         SaveButton.IsEnabled = Dirty;
+        UnsavedText.Visibility = Dirty ? Visibility.Visible : Visibility.Collapsed;
         DeleteButton.IsEnabled = Presets.Count > 1;
         int on = _tiles.Keys.Count(IsOn);
         CountText.Text = $"{on} / {VoiceFx.MaxEffects}";
@@ -161,6 +189,9 @@ public sealed partial class VoicePage : Page
             tile.Resources["ButtonBackgroundDisabled"] = res["CardBackgroundFillColorDefaultBrush"];
             tile.Resources["ButtonBorderBrushDisabled"] = res["CardStrokeColorDefaultBrush"];
             SetName(tile, T(def.Name));
+            // 开着时只有标题行能关，点旋钮区域的空白不会误关（键盘的空格和回车照常开关）
+            tile.AddHandler(PointerPressedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, e) =>
+                _pressBelowTitle = e.GetCurrentPoint(title).Position.Y > title.ActualHeight + 4), true);
             tile.Click += Effect_Toggled;
             items.Add(tile);
             _tiles[def.Key] = (tile, led, panel, knobs, values);
@@ -223,6 +254,9 @@ public sealed partial class VoicePage : Page
     {
         if (_init) return;
         var key = (string)((Button)sender).Tag;
+        bool below = _pressBelowTitle;
+        _pressBelowTitle = false;
+        if (below && IsOn(key)) return;
         bool on = !IsOn(key);
         Effects[key]!["on"] = on;
         ShowOn(key, on);

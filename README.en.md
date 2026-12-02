@@ -69,7 +69,7 @@ AI voice (RVC) needs an NVIDIA GPU and the RVC package. Download it from [lj1995
 
 Turn on Voice input on the Speak page. What you say is turned into text and read in the current voice. Voice input and Mic passthrough can't be on at the same time: turning on voice input turns passthrough off, and turning voice input off brings it back.
 
-- Mode: Hold hotkey (set "Hold for voice input" on the Hotkeys page), or Continuous detection (reads each sentence when you finish; listening pauses during playback).
+- Mode: Hold hotkey (set "Hold for voice input" on the Settings page), or Continuous detection (reads each sentence when you finish; listening pauses during playback).
 - Recognition: a local model (SenseVoice, supports Chinese, English, Japanese, Korean and Cantonese, works offline; click Download on the card, about 230 MB), Azure Speech, Alibaba Model Studio, iFLYTEK, or an OpenAI-compatible speech-to-text API. Azure, Model Studio and iFLYTEK share their keys with the voice engines.
 
 ## Phone input

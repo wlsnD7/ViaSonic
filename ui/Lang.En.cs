@@ -74,7 +74,7 @@ public static partial class Lang
         ["前置静音 (ms)"] = "Leading silence (ms)",
         ["在语音开头添加一段静音，软件内「语音激活」检测声音需要一点时间。"] = "Adds silence before the speech, since voice activation in apps takes a moment to detect sound.",
         ["按键说话"] = "Push to talk",
-        ["开启后，语音播放期间自动按住这个键，播完松开。"] = "When on, this key is held down while sound plays and released after.",
+        ["开启后，语音播放期间自动按住这个键，播完松开。切换它的快捷键在「设置」页。"] = "When on, this key is held down while sound plays and released after. Its toggle hotkey is on the Settings page.",
         ["按键"] = "Key",
         ["提前按下 (ms)"] = "Press early (ms)",
         ["按键说话会等待一段时间再开始播放。"] = "With push to talk, playback starts after this delay.",
@@ -464,7 +464,7 @@ public static partial class Lang
 
         // 语音输入
         ["语音输入"] = "Voice input",
-        ["把你说的话识别成文字，再用当前音色朗读。"] = "Turns what you say into text and reads it in the current voice.",
+        ["把你说的话识别成文字，再用当前音色朗读。打开时会暂停麦克风直通。"] = "Turns what you say into text and reads it in the current voice. Mic passthrough is paused while it's on.",
         ["识别"] = "Recognition",
         ["本地模型"] = "Local model",
         ["方式"] = "Mode",
@@ -483,7 +483,7 @@ public static partial class Lang
         ["识别中"] = "Recognizing",
         ["没有识别到文字"] = "Nothing recognized",
         ["识别失败：{0}"] = "Recognition failed: {0}",
-        ["请在「快捷键」页设置「按住语音输入」。"] = "Set \"Hold for voice input\" on the Hotkeys page.",
+        ["请在「设置」页设置「按住语音输入」。"] = "Set \"Hold for voice input\" on the Settings page.",
         ["按住语音输入"] = "Hold for voice input",
         ["需要按住的快捷键不能只用单独的修饰键"] = "A hotkey you hold can't be a lone modifier key",
         ["语音识别模型下载完成"] = "Speech recognition model downloaded",
@@ -501,7 +501,7 @@ public static partial class Lang
         ["装了 VB-Cable 或 Voicemeeter 后自己听不到声音"] = "Can't hear anything after installing VB-Cable or Voicemeeter",
         ["安装时系统的默认播放设备可能被改成了 CABLE Input 或 Voicemeeter Input。在 Windows 设置的「声音」里把输出改回耳机或扬声器。已经打开的软件（比如浏览器）要重启，或者在「音量合成器」里把它的输出设备改回来。"] = "Installing them may switch Windows' default playback device to CABLE Input or Voicemeeter Input. Change the output back to your headphones or speakers under Sound in Windows Settings. Apps that were already open, such as your browser, need a restart, or change their output device back in Volume mixer.",
         ["语音输入没反应"] = "Voice input doesn't respond",
-        ["用「按住快捷键」时，要先在「快捷键」页设置「按住语音输入」。用本地模型要先点「下载」。识别用的是「音频」页麦克风直通选的麦克风。"] = "For Hold hotkey, set \"Hold for voice input\" on the Hotkeys page first. The local model needs to be downloaded first. Voice input uses the microphone chosen under Mic passthrough on the Audio page.",
+        ["用「按住快捷键」时，要先在「设置」页设置「按住语音输入」。用本地模型要先点「下载」。识别用的是「音频」页麦克风直通选的麦克风。"] = "For Hold hotkey, set \"Hold for voice input\" on the Settings page first. The local model needs to be downloaded first. Voice input uses the microphone chosen under Mic passthrough on the Audio page.",
         ["语音输入识别不准"] = "Voice input mishears me",
         ["说话时离麦克风近一点，尽量吐字清晰。"] = "Speak closer to the microphone and pronounce clearly.",
 
@@ -553,5 +553,16 @@ public static partial class Lang
         ["拉伸"] = "Stretch",
         ["遮罩"] = "Dim",
         ["无法打开图片：{0}"] = "Can't open the image: {0}",
+
+        // 界面交互改进
+        ["去设置"] = "Go to Settings",
+        ["打开直通"] = "Turn on",
+        ["已打开「音频」页的麦克风直通。"] = "Turned on Mic passthrough on the Audio page.",
+        ["已打开「音频」页的麦克风直通，语音输入已关闭。"] = "Turned on Mic passthrough on the Audio page and turned off voice input.",
+        ["语音输入开着时自动关闭，关掉语音输入后恢复。"] = "Off while voice input is on. Comes back when you turn it off.",
+        ["随机音色已打开，每句会随机换引擎和音色。"] = "Random voice is on. Each sentence uses a random engine and voice.",
+        ["只调这一页的音效和音乐，和「音频」页的设备音量叠加。"] = "Only for sounds and music on this page, applied on top of the device volume on the Audio page.",
+        ["Ctrl+Enter 朗读"] = "Ctrl+Enter to read aloud",
+        ["未保存"] = "Unsaved",
     };
 }

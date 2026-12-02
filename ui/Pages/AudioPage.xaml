@@ -49,7 +49,7 @@
             <!-- 接入虚拟麦克风的声音：麦克风、应用 -->
             <Border Style="{StaticResource Group}">
                 <StackPanel>
-                    <tk:SettingsCard Style="{StaticResource Row}">
+                    <tk:SettingsCard x:Name="PassCard" Style="{StaticResource Row}">
                         <tk:SettingsCard.Header>
                             <c:InfoHeader Text="{l:T Text='麦克风直通'}" Tip="{l:T Text='把麦克风的声音接入虚拟麦克风。'}" />
                         </tk:SettingsCard.Header>
@@ -142,7 +142,7 @@
                     <Rectangle Style="{StaticResource Divider}" />
                     <tk:SettingsCard Style="{StaticResource Row}">
                         <tk:SettingsCard.Header>
-                            <c:InfoHeader Text="{l:T Text='按键说话'}" Tip="{l:T Text='开启后，语音播放期间自动按住这个键，播完松开。'}" />
+                            <c:InfoHeader Text="{l:T Text='按键说话'}" Tip="{l:T Text='开启后，语音播放期间自动按住这个键，播完松开。切换它的快捷键在「设置」页。'}" />
                         </tk:SettingsCard.Header>
                         <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE962;" /></tk:SettingsCard.HeaderIcon>
                         <ToggleSwitch x:Name="PttOn" OnContent="{l:T Text='开'}" OffContent="{l:T Text='关'}" Toggled="Toggle_Changed" Tag="ptt_enabled" />
@@ -160,16 +160,6 @@
                                    SpinButtonPlacementMode="Inline" MinWidth="160" ValueChanged="Number_Changed" Tag="ptt_delay_ms" />
                     </tk:SettingsCard>
                 </StackPanel>
-            </Border>
-
-            <Border Style="{StaticResource Group}">
-                <tk:SettingsCard Style="{StaticResource Row}">
-                    <tk:SettingsCard.Header>
-                        <c:InfoHeader Text="{l:T Text='随机音色'}" Tip="{l:T Text='每次朗读随机换一个引擎和音色，常用语不变。'}" />
-                    </tk:SettingsCard.Header>
-                    <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8B1;" /></tk:SettingsCard.HeaderIcon>
-                    <ToggleSwitch x:Name="RandomOn" OnContent="{l:T Text='开'}" OffContent="{l:T Text='关'}" Toggled="Toggle_Changed" Tag="random_voice" />
-                </tk:SettingsCard>
             </Border>
         </StackPanel>
     </c:PageColumn>
