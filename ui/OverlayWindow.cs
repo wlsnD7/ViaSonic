@@ -72,7 +72,6 @@ public sealed partial class OverlayWindow : Window
         _box.SelectionChanged += (_, _) => ScrollToEnd();
         _box.TextCompositionChanged += (_, _) => ScrollToEnd();
         _box.TextCompositionEnded += (_, _) => ScrollToEnd();
-        Grid.SetColumn(_box, 1);
 
         // 右下角发送按钮：和回车一样；点击不抢文本框的焦点
         _send = new Button
@@ -94,7 +93,6 @@ public sealed partial class OverlayWindow : Window
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(_send, T("发送"));
         _send.Click += (_, _) => Send();
         Grid.SetColumn(_send, 2);
-        Grid.SetRowSpan(_send, 2);
 
         _error = new TextBlock
         {
@@ -104,8 +102,9 @@ public sealed partial class OverlayWindow : Window
             Foreground = (Brush)Application.Current.Resources["SystemFillColorCriticalBrush"],
             Visibility = Visibility.Collapsed,
         };
-        Grid.SetColumn(_error, 1);
-        Grid.SetRow(_error, 1);
+        // 文字和下面的出错提示竖着排在中间一列（不要给根 Grid 加行：跨行的把手和发送按钮会把自动行高撑大）
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _box, _error } };
+        Grid.SetColumn(text, 1);
         _box.TextChanged += (_, _) => { if (!_lingering) ClearError(); };
 
         // 左侧把手：按住拖动输入框
@@ -118,7 +117,6 @@ public sealed partial class OverlayWindow : Window
         ToolTipService.SetToolTip(grip, T("拖动"));
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(grip, T("拖动"));
         grip.PointerPressed += OnGripPressed;
-        Grid.SetRowSpan(grip, 2);
 
         // 窗口本身全透明，只有这层背景按「不透明度」半透明，文字和光标不受影响。
         // 这层按文字行数自己定高度，窗口随后再跟着变高变矮（底边不动）
@@ -127,8 +125,7 @@ public sealed partial class OverlayWindow : Window
             CornerRadius = new CornerRadius(8),
             MinHeight = MinHeightDip,
             ColumnDefinitions = { new ColumnDefinition { Width = GridLength.Auto }, new ColumnDefinition(), new ColumnDefinition { Width = GridLength.Auto } },
-            RowDefinitions = { new RowDefinition { Height = GridLength.Auto }, new RowDefinition { Height = GridLength.Auto } },
-            Children = { grip, _box, _send, _error },
+            Children = { grip, text, _send },
         };
         _root.ActualThemeChanged += (_, _) => ApplyBackground();
         _root.SizeChanged += (_, e) =>
